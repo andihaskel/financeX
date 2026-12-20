@@ -36,6 +36,15 @@ export default async function AppsPortalPage() {
             </div>
           </Link>
 
+          <a
+            href="/apps/crm"
+            className="rounded-[22px] bg-[#f5f0e8] p-6 text-[#16130f] shadow-[0_6px_20px_rgba(28,27,41,0.06)] transition-transform hover:-translate-y-0.5"
+          >
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#16130f] font-serif text-2xl text-[#f5f0e8]" aria-hidden="true">v</div>
+            <div className="mb-1 text-base font-extrabold">CRM de Visto</div>
+            <div className="text-[13px] font-semibold text-[#6f675b]">Contactos, conversaciones y seguimientos</div>
+          </a>
+
           <div
             aria-disabled
             className="rounded-[22px] bg-white p-6 opacity-50 shadow-[0_6px_20px_rgba(28,27,41,0.06)]"
