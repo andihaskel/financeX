@@ -1,10 +1,31 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import {
+  LAST_ACTIVITY_COOKIE,
+  lastActivityCookieOptions,
+} from "@/lib/auth/idle";
 import { createClient } from "@/lib/supabase/server";
+
+async function markSessionActivity() {
+  const cookieStore = await cookies();
+  cookieStore.set(
+    LAST_ACTIVITY_COOKIE,
+    String(Date.now()),
+    lastActivityCookieOptions()
+  );
+}
+
+async function clearSessionActivity() {
+  const cookieStore = await cookies();
+  cookieStore.set(LAST_ACTIVITY_COOKIE, "", {
+    ...lastActivityCookieOptions(),
+    maxAge: 0,
+  });
+}
 
 function getSiteOrigin(headerStore: Headers): string {
   const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
@@ -28,6 +49,7 @@ export async function signIn(formData: FormData): Promise<void> {
     redirect(`/login?error=${encodeURIComponent(error.message)}`);
   }
 
+  await markSessionActivity();
   redirect(redirectTo);
 }
 
@@ -80,6 +102,15 @@ export async function updatePassword(formData: FormData): Promise<void> {
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  await clearSessionActivity();
   revalidatePath("/", "layout");
   redirect("/login");
+}
+
+export async function signOutIdle() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  await clearSessionActivity();
+  revalidatePath("/", "layout");
+  redirect("/login?reason=idle");
 }

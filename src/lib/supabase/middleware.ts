@@ -1,6 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import {
+  LAST_ACTIVITY_COOKIE,
+  isIdleExpired,
+  lastActivityCookieOptions,
+  parseLastActivity,
+} from "@/lib/auth/idle";
 import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 const protectedPrefixes = [
@@ -56,6 +62,35 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/forgot-password");
   const isResetPassword = pathname.startsWith("/reset-password");
   const isProtectedRoute = protectedPrefixes.some((p) => pathname.startsWith(p));
+
+  if (user) {
+    const lastActivity = parseLastActivity(
+      request.cookies.get(LAST_ACTIVITY_COOKIE)?.value
+    );
+
+    if (isIdleExpired(lastActivity)) {
+      await supabase.auth.signOut();
+      const idleResponse = pathname.startsWith("/api/")
+        ? NextResponse.json({ ok: false, idle: true }, { status: 401 })
+        : NextResponse.redirect(
+            new URL("/login?reason=idle", request.nextUrl.origin)
+          );
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        idleResponse.cookies.set(cookie.name, cookie.value, cookie);
+      });
+      idleResponse.cookies.set(LAST_ACTIVITY_COOKIE, "", {
+        ...lastActivityCookieOptions(),
+        maxAge: 0,
+      });
+      return idleResponse;
+    }
+
+    supabaseResponse.cookies.set(
+      LAST_ACTIVITY_COOKIE,
+      String(Date.now()),
+      lastActivityCookieOptions()
+    );
+  }
 
   if (!user && (isProtectedRoute || isResetPassword)) {
     const url = request.nextUrl.clone();

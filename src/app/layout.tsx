@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
+import { IdleSessionGuard } from "@/components/auth/idle-session-guard";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { manrope } from "@/lib/design/fonts";
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${manrope.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col bg-background font-[family-name:var(--font-manrope)] text-foreground">
         <ThemeProvider>
+          <IdleSessionGuard />
           {children}
           <Toaster />
         </ThemeProvider>

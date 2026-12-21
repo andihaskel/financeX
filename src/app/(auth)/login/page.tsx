@@ -8,7 +8,12 @@ import { Label } from "@/components/ui/label";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirect?: string; error?: string; reset?: string }>;
+  searchParams: Promise<{
+    redirect?: string;
+    error?: string;
+    reset?: string;
+    reason?: string;
+  }>;
 }) {
   const params = await searchParams;
 
@@ -40,6 +45,11 @@ export default async function LoginPage({
           {params.reset && (
             <p className="text-sm font-semibold text-[#0F9D58]">
               Password updated. You can sign in now.
+            </p>
+          )}
+          {params.reason === "idle" && (
+            <p className="text-sm font-semibold text-[#6E6B82]">
+              You were signed out after 1 hour of inactivity.
             </p>
           )}
           {params.error && <p className="text-sm font-semibold text-red-600">{params.error}</p>}

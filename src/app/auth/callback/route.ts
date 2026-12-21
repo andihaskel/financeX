@@ -1,4 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
+import {
+  LAST_ACTIVITY_COOKIE,
+  lastActivityCookieOptions,
+} from "@/lib/auth/idle";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
@@ -10,7 +14,13 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      const response = NextResponse.redirect(`${origin}${next}`);
+      response.cookies.set(
+        LAST_ACTIVITY_COOKIE,
+        String(Date.now()),
+        lastActivityCookieOptions()
+      );
+      return response;
     }
   }
 
